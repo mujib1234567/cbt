@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Select Details - FTS Exam Portal{% endblock %}
+
+{% block content %}
+<div class="select-container">
+    <div class="card form-card">
+        <div class="select-icon">🏛️</div>
+        <h2 class="select-title">Select Details</h2>
+        <p class="select-subtitle">{% if user %}Welcome, {{ user.full_name }}{% else %}Configure your exam settings{% endif %}</p>
+
+        <form method="POST" action="{{ url_for('main.select_ministry') }}">
+            <div class="form-group">
+                <label>Select Ministry</label>
+                <select name="ministry" class="form-control" required>
+                    <option value="">-- Select Ministry --</option>
+                    {% for m in ministries %}
+                    <option value="{{ m }}">{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Select Grade Level</label>
+                <select name="grade" class="form-control" required>
+                    <option value="">-- Select Grade --</option>
+                    {% for g in grades %}
+                    <option value="{{ g }}">Grade {{ g }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="selection-summary">
+                <p id="summary-ministry">Ministry: Not selected</p>
+                <p id="summary-grade">Grade Level: Not selected</p>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">NEXT →</button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.querySelector('select[name="ministry"]').addEventListener('change', function() {
+    document.getElementById('summary-ministry').textContent = 'Ministry: ' + (this.value || 'Not selected');
+});
+document.querySelector('select[name="grade"]').addEventListener('change', function() {
+    document.getElementById('summary-grade').textContent = 'Grade Level: ' + (this.value ? 'Grade ' + this.value : 'Not selected');
+});
+</script>
+{% endblock %}

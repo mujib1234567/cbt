@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Start Exam - FTS Exam Portal{% endblock %}
+
+{% block content %}
+<div class="start-exam-container">
+    <div class="card start-card">
+        <h2 class="start-title">Ready to Begin?</h2>
+        
+        <div class="exam-details">
+            <h3>Exam Details:</h3>
+            <p>• {{ exam_count }} Random Questions</p>
+            <p>• {{ exam_duration }} Minutes Duration</p>
+            <p>• Multiple Categories</p>
+            <p>• Instant Results</p>
+            <p>• Review with Explanations</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('exam.start_exam') }}">
+            <div class="form-group">
+                <label>Select Exam Category:</label>
+                <select name="category" class="form-control category-picker" required>
+                    <option value="">-- Select Category --</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.key }}">{{ cat.label }}</option>
+                    {% endfor %}
+                    <option value="all">All Categories (Combined)</option>
+                </select>
+            </div>
+            
+            <div id="selected-category-box" class="selected-category-box" style="display: none;">
+                Selected: <span id="selected-category-text"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary start-exam-btn">START EXAM</button>
+        </form>
+        
+        <a href="{{ url_for('main.select_ministry') }}" class="back-link">← Go Back</a>
+    </div>
+</div>
+
+<script>
+document.querySelector('select[name="category"]').addEventListener('change', function() {
+    const box = document.getElementById('selected-category-box');
+    const text = document.getElementById('selected-category-text');
+    if (this.value) {
+        text.textContent = this.options[this.selectedIndex].text;
+        box.style.display = 'block';
+    } else {
+        box.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

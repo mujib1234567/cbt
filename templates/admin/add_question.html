@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Add Question - FTS Exam Portal{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <header class="admin-header">
+        <h2>➕ Add New Question</h2>
+        <a href="{{ url_for('admin.question_manager') }}" class="btn btn-secondary">← Back to Bank</a>
+    </header>
+    
+    <div class="card form-card" style="max-width: 700px;">
+        <form method="POST" action="{{ url_for('admin.add_question') }}">
+            <div class="form-group">
+                <label>Category</label>
+                <select name="category_id" class="form-control" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Question Text</label>
+                <textarea name="question_text" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Option A</label>
+                <input type="text" name="option_a" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Option B</label>
+                <input type="text" name="option_b" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Option C</label>
+                <input type="text" name="option_c" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Option D</label>
+                <input type="text" name="option_d" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Correct Answer</label>
+                <select name="correct_answer" class="form-control" required>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Explanation (Optional)</label>
+                <textarea name="explanation" class="form-control" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">SAVE QUESTION</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

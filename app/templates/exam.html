@@ -1,0 +1,76 @@
+<!-- templates/exam.html (Key template with timer) -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="exam-container">
+    <div class="exam-header">
+        <div class="timer" id="exam-timer">60:00</div>
+        <div class="progress">{{ current_index + 1 }} / {{ total }}</div>
+    </div>
+    
+    <form id="exam-form" method="POST" action="{{ url_for('exam.take_exam', q=current_index) }}">
+        <input type="hidden" name="question_id" value="{{ questions[current_index].id }}">
+        
+        <div class="question-card">
+            <h3>{{ questions[current_index].question.question_text }}</h3>
+            
+            {% for key, value in questions[current_index].question.options.items() %}
+            <label class="option">
+                <input type="radio" name="answer" value="{{ key }}"
+                    {% if answers.get(questions[current_index].id|string) == key %}checked{% endif %}>
+                <span class="option-key">{{ key }}.</span>
+                <span class="option-text">{{ value }}</span>
+            </label>
+            {% endfor %}
+        </div>
+        
+        <div class="exam-nav">
+            {% if current_index > 0 %}
+            <a href="{{ url_for('exam.take_exam', q=current_index-1) }}" class="btn btn-secondary">← Previous</a>
+            {% endif %}
+            
+            {% if current_index < total - 1 %}
+            <button type="submit" class="btn btn-primary">Next →</button>
+            {% else %}
+            <button type="button" class="btn btn-success" onclick="submitExam()">Submit Exam</button>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<script>
+const endTime = new Date("{{ end_time }}").getTime();
+const timerElement = document.getElementById('exam-timer');
+
+function updateTimer() {
+    const now = new Date().getTime();
+    const distance = endTime - now;
+    
+    if (distance < 0) {
+        timerElement.innerHTML = "TIME UP";
+        document.getElementById('exam-form').submit();
+        return;
+    }
+    
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    timerElement.innerHTML = minutes.toString().padStart(2, '0') + ":" + 
+                            seconds.toString().padStart(2, '0');
+}
+
+setInterval(updateTimer, 1000);
+updateTimer();
+
+function submitExam() {
+    if (confirm('Are you sure you want to submit?')) {
+        const form = document.getElementById('exam-form');
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'action';
+        input.value = 'submit';
+        form.appendChild(input);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - FTS Exam Portal{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <header class="admin-header">
+        <h2>🔧 Admin Dashboard</h2>
+        <div class="admin-nav">
+            <a href="{{ url_for('admin.users_manager') }}" class="btn btn-secondary">Manage Users</a>
+            <a href="{{ url_for('admin.question_manager') }}" class="btn btn-secondary">Question Bank</a>
+            <a href="{{ url_for('admin.add_question') }}" class="btn btn-secondary">Add Question</a>
+            <a href="{{ url_for('admin.upload_questions') }}" class="btn btn-secondary">Bulk Upload</a>
+            <a href="{{ url_for('admin.admin_logout') }}" class="btn btn-outline">Logout</a>
+        </div>
+    </header>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.total_users }}</div>
+            <div class="stat-label">Total Teachers</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.total_questions }}</div>
+            <div class="stat-label">Total Questions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.total_exams }}</div>
+            <div class="stat-label">Exams Taken</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.pass_rate }}%</div>
+            <div class="stat-label">Pass Rate</div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>Questions by Category</h3>
+        <table class="data-table">
+            <thead>
+                <tr><th>Category</th><th>Question Count</th></tr>
+            </thead>
+            <tbody>
+                {% for label, count in category_counts %}
+                <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="card">
+        <h3>Recent Exams</h3>
+        <table class="data-table">
+            <thead>
+                <tr><th>Teacher</th><th>Score</th><th>Result</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+                {% for exam in recent_exams %}
+                <tr>
+                    <td>{{ exam.user.full_name }}</td>
+                    <td>{{ exam.score }}/{{ exam.total_questions }}</td>
+                    <td><span class="status-badge status-{{ exam.status|lower }}">{{ exam.status }}</span></td>
+                    <td>{{ exam.date.strftime('%b %d, %Y') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

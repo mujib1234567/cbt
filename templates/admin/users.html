@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - FTS Exam Portal{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <header class="admin-header">
+        <h2>👥 User Management</h2>
+        <div class="admin-nav">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+            <a href="{{ url_for('admin.admin_logout') }}" class="btn btn-outline">Logout</a>
+        </div>
+    </header>
+    
+    <div class="card">
+        <h3>All Users ({{ pagination.total }})</h3>
+        
+        {% if users_with_stats %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>File Number</th>
+                        <th>Ministry</th>
+                        <th>Grade</th>
+                        <th>Exams Taken</th>
+                        <th>Passed</th>
+                        <th>Created Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in users_with_stats %}
+                    <tr>
+                        <td>{{ item.user.full_name }}</td>
+                        <td>{{ item.user.file_number }}</td>
+                        <td>{{ item.user.ministry or 'N/A' }}</td>
+                        <td>{{ item.user.grade_level or 'N/A' }}</td>
+                        <td>{{ item.exam_count }}</td>
+                        <td>{{ item.pass_count }}</td>
+                        <td>{{ item.user.created_at.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.delete_user', user_id=item.user.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-danger btn-small" onclick="return confirm('Are you sure you want to delete {{ item.user.full_name }} and all their exam records?');">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+        <div class="pagination-container">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('admin.users_manager', page=pagination.prev_num) }}" class="btn btn-secondary">Previous</a>
+            {% endif %}
+            
+            <span class="pagination-info">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+            
+            {% if pagination.has_next %}
+            <a href="{{ url_for('admin.users_manager', page=pagination.next_num) }}" class="btn btn-secondary">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% else %}
+        <p>No users found.</p>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .btn-danger {
+        background-color: #f44336;
+        color: white;
+    }
+    
+    .btn-danger:hover {
+        background-color: #d32f2f;
+    }
+    
+    .btn-small {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+    
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    
+    .pagination-info {
+        margin: 0 10px;
+    }
+</style>
+{% endblock %}

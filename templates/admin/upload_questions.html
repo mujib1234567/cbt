@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk Upload - FTS Exam Portal{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <header class="admin-header">
+        <h2>📤 Bulk Upload Questions</h2>
+        <a href="{{ url_for('admin.question_manager') }}" class="btn btn-secondary">← Back to Bank</a>
+    </header>
+    
+    <div class="card form-card" style="max-width: 600px;">
+        <div class="upload-info">
+            <h3>CSV Format</h3>
+            <p>Your CSV must have these columns:</p>
+            <code>category,question_text,option_a,option_b,option_c,option_d,correct_answer,explanation</code>
+            <p><strong>Category values:</strong> 
+                {% for cat in categories %}{{ cat.key }}{% if not loop.last %}, {% endif %}{% endfor %}
+            </p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('admin.upload_questions') }}" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Select CSV File</label>
+                <input type="file" name="file" class="form-control" accept=".csv" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">UPLOAD QUESTIONS</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

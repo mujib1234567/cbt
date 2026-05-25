@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Exam Results - FTS Exam Portal{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <div class="card result-card">
+        <div class="result-emoji">{% if record.passed %}🎉{% else %}📊{% endif %}</div>
+        <h2 class="result-title">{{ performance }}!</h2>
+        
+        <div class="result-performance-badge" style="background-color: {{ performance_color }}">
+            {{ performance }}
+        </div>
+        
+        <div class="result-score-box">
+            <div class="score-circle" style="border-color: {{ performance_color }}">
+                <span class="score-number">{{ record.percentage }}%</span>
+                <span class="score-label">{{ record.score }}/{{ record.total_questions }}</span>
+            </div>
+        </div>
+        
+        <div class="result-details">
+            <p><strong>Category:</strong> {{ category_label }}</p>
+            <p><strong>Correct Answers:</strong> {{ record.score }} out of {{ record.total_questions }}</p>
+            <p><strong>Performance:</strong> <span style="color: {{ performance_color }}; font-weight: bold;">{{ performance }}</span></p>
+            <p><strong>Date:</strong> {{ record.date.strftime('%b %d, %Y at %I:%M %p') }}</p>
+        </div>
+        
+        <div class="result-stats">
+            <div class="stat-box">
+                <div class="stat-title">Total Questions in Category</div>
+                <div class="stat-number">{{ total_category_questions }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">Questions Attempted</div>
+                <div class="stat-number" style="color: #4caf50;">{{ attempted_count }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">Questions Remaining</div>
+                <div class="stat-number" style="color: #ff9800;">{{ unattempted_count }}</div>
+            </div>
+        </div>
+        
+        
+        <div class="result-actions">
+            <a href="{{ url_for('exam.history') }}" class="btn btn-primary">View History</a>
+            <a href="{{ url_for('exam.start_exam') }}" class="btn btn-secondary">Take Another Exam</a>
+            <a href="{{ url_for('main.logout') }}" class="btn btn-outline">Logout</a>
+        </div>
+    </div>
+    
+
+    <div class="card review-card">
+        <h3>Question Review</h3>
+        {% for qid, ans in answers.items() %}
+        <div class="review-item {% if ans.is_correct %}correct{% else %}incorrect{% endif %}">
+            <div class="review-header">
+                <span class="review-status">{% if ans.is_correct %}✓{% else %}✗{% endif %}</span>
+                <span>Question {{ loop.index }}</span>
+            </div>
+            <p class="question-text"><strong>{{ ans.question.question_text }}</strong></p>
+            <div class="option-review-list">
+                {% for key, option_text in ans.question.options.items() %}
+                <div class="option-review-item {% if key == ans.correct %}correct-option{% endif %} {% if key == ans.selected and not ans.is_correct %}wrong-option{% endif %}">
+                    <div>
+                        <span class="option-key">{{ key }}.</span> {{ option_text }}
+                    </div>
+                    <div>
+                        {% if key == ans.selected %}
+                        <span class="option-tag selected">Your answer</span>
+                        {% endif %}
+                        {% if key == ans.correct %}
+                        <span class="option-tag correct">Correct answer</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% if not ans.is_correct and ans.selected %}
+            <p><strong>Selected Answer:</strong> {{ ans.selected }}</p>
+            <p><strong>Correct Answer:</strong> {{ ans.correct }}</p>
+            {% elif not ans.selected %}
+            <p><strong>Your Answer:</strong> Not answered</p>
+            <p><strong>Correct Answer:</strong> {{ ans.correct }}</p>
+            {% endif %}
+            {% if ans.explanation %}
+            <p class="explanation"><strong>Explanation:</strong> {{ ans.explanation }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .result-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+    }
+    
+    .stat-box {
+        background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+    }
+    
+    .stat-number {
+        font-size: 32px;
+        font-weight: bold;
+        color: #333;
+    }
+</style>
+{% endblock %}

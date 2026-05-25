@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="landing-container">
+    <header class="top-header">
+        <div class="logo-section">
+            <span class="logo-icon">🏛️</span>
+            <div>
+                <div class="logo-title">FEDERAL TEACHING SERVICE</div>
+                <div class="logo-subtitle">PROMOTION EXAM PORTAL</div>
+            </div>
+        </div>
+        <div class="header-buttons">
+             <a href="/login" class="btn btn-primary">LOGIN TO START</a>
+            <a href="/admin/login" class="btn btn-secondary">🔐 Admin</a>
+           
+        </div>
+    </header>
+
+    <div class="main-content">
+        <div class="card left-panel">
+            <h2 class="left-panel-title">📚 EXAM CATEGORIES</h2>
+            <div class="category-list">
+                {% for cat in categories %}
+                <div class="category-item">
+                    <span class="category-dot" style="background-color: {{ cat.color or '#cccccc' }}"></span>
+                    <div class="category-info">
+                        <div class="category-name">{{ cat.label }}</div>
+                        <div class="category-count">{{ cat.display_count }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="exam-info-box">
+                <p>📝 40 random questions per exam</p>
+                <p>⏱️ 60 minutes duration</p>
+                <p>📱 Mobile-optimized</p>
+                <p>✓ 70% required to pass</p>
+            </div>
+            <a href="/login" class="btn btn-primary mobile-login-btn">LOGIN TO START →</a>
+        </div>
+
+        <div class="card welcome-card">
+            <div class="welcome-emoji">🎓</div>
+            <h2 class="welcome-title">Welcome Teachers!</h2>
+            <p class="welcome-text">
+                This platform enables Federal Teaching Service staff to take 
+                promotion examinations across multiple professional categories.
+            </p>
+            <div class="feature-list">
+                <p>✓ Secure online testing</p>
+                <p>✓ Instant results</p>
+                <p>✓ Progress tracking</p>
+                <p>✓ Detailed explanations</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

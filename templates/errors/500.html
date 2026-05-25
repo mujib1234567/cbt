@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="error-page">
+    <h1>500</h1>
+    <p>Internal server error</p>
+    <a href="{{ url_for('main.landing') }}" class="btn btn-primary">Go Home</a>
+</div>
+{% endblock %}

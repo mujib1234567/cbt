@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Exam in Progress - FTS Exam Portal{% endblock %}
+
+{% block content %}
+<div class="exam-wrapper">
+    <!-- Left: Main Exam Content -->
+    <div class="exam-main">
+        <div class="exam-header">
+            <div class="timer" id="exam-timer">35:00</div>
+            <div class="progress">Question {{ current_index + 1 }} of {{ total }}</div>
+        </div>
+        
+        <form id="exam-form" method="POST" action="{{ url_for('exam.take_exam', q=current_index) }}">
+            <input type="hidden" name="question_id" value="{{ questions[current_index].id }}">
+            
+            <div class="question-card">
+                <h3>{{ questions[current_index].question.question_text }}</h3>
+                
+                {% for key, value in questions[current_index].question.options.items() %}
+                <label class="option">
+                    <input type="radio" name="answer" value="{{ key }}"
+                        {% if answers.get(questions[current_index].id|string) == key %}checked{% endif %}>
+                    <span class="option-key">{{ key }}.</span>
+                    <span class="option-text">{{ value }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            
+            <div class="exam-nav">
+                {% if current_index > 0 %}
+                <a href="{{ url_for('exam.take_exam', q=current_index-1) }}" class="btn btn-secondary">← Previous</a>
+                {% else %}
+                <span></span>
+                {% endif %}
+                
+                {% if current_index < total - 1 %}
+                <button type="submit" class="btn btn-primary" onclick="return saveAndNext()">Next →</button>
+                {% else %}
+                <button type="button" class="btn btn-success" onclick="submitExam()">Submit Exam</button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Right: Question Navigator Panel -->
+    <div class="question-nav-panel">
+        <div class="nav-panel-header">Question Navigator</div>
+        <div class="nav-panel-hint">
+            <span class="hint-dot attempted"></span> Attempted
+            <span class="hint-dot unattempted"></span> Unattempted
+            <span class="hint-dot current"></span> Current
+        </div>
+        <div class="question-nav-dots">
+            {% for i in range(total) %}
+            <a href="{{ url_for('exam.take_exam', q=i) }}" 
+               class="nav-dot 
+               {% if i == current_index %}current{% endif %} 
+               {% if answers.get(questions[i].id|string) %}attempted{% else %}unattempted{% endif %}">
+                {{ i + 1 }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+const endTime = new Date("{{ end_time }}").getTime();
+const timerElement = document.getElementById('exam-timer');
+let autoSubmitted = false;
+
+function updateTimer() {
+    const now = new Date().getTime();
+    const distance = endTime - now;
+    
+    if (distance <= 0 && !autoSubmitted) {
+        autoSubmitted = true;
+        timerElement.innerHTML = "TIME UP";
+        timerElement.style.color = "#f44336";
+        timerElement.style.fontWeight = "bold";
+        alert("Time is up! Your exam will be submitted automatically.");
+        autoSubmitExam();
+        return;
+    }
+    
+    if (distance <= 0) return;
+    
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    timerElement.innerHTML = minutes.toString().padStart(2, '0') + ":" + 
+                            seconds.toString().padStart(2, '0');
+    
+    if (minutes < 5) {
+        timerElement.style.color = "#f44336";
+    }
+}
+
+setInterval(updateTimer, 1000);
+updateTimer();
+
+function saveAndNext() {
+    const selected = document.querySelector('input[name="answer"]:checked');
+    if (!selected) {
+        if (!confirm("You haven't selected an answer. Continue without answering?")) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function submitExam() {
+    const selected = document.querySelector('input[name="answer"]:checked');
+    let msg = "Are you sure you want to submit?";
+    if (!selected) {
+        msg = "You haven't answered this question. " + msg;
+    }
+    if (confirm(msg)) {
+        const form = document.getElementById('exam-form');
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'action';
+        input.value = 'submit';
+        form.appendChild(input);
+        form.submit();
+    }
+}
+
+function autoSubmitExam() {
+    const form = document.getElementById('exam-form');
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'action';
+    input.value = 'submit';
+    form.appendChild(input);
+    form.submit();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Exam History - FTS Exam Portal{% endblock %}
+
+{% block content %}
+<div class="history-container">
+    <div class="card history-header-card">
+        <div class="history-icon">📋</div>
+        <h2 class="history-title">Exam History</h2>
+        <p class="history-subtitle">{{ user.full_name }} | Total Exams: {{ records|length }}</p>
+    </div>
+    
+    {% if records %}
+        {% for record in records %}
+        <div class="history-item">
+            <div class="history-header">
+                <span class="history-number">#{{ loop.revindex }}</span>
+                <span class="status-badge status-{{ record.status|lower }}">{{ record.status }}</span>
+            </div>
+            <p class="history-category">📚 {{ categories[record.category_key].label if categories.get(record.category_key) else record.category_key }}</p>
+            <div class="history-details">
+                <span>Score: {{ record.score }}/{{ record.total_questions }} ({{ record.percentage }}%)</span>
+                <span>📅 {{ record.date.strftime('%b %d, %Y at %I:%M %p') }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <p class="empty-text">No exams taken yet</p>
+        <a href="{{ url_for('exam.start_exam') }}" class="btn btn-primary">Take Your First Exam</a>
+    </div>
+    {% endif %}
+    
+    <div class="history-actions">
+        <a href="{{ url_for('exam.start_exam') }}" class="btn btn-primary">Start New Exam</a>
+        <a href="{{ url_for('main.logout') }}" class="btn btn-outline">Logout</a>
+    </div>
+</div>
+{% endblock %}

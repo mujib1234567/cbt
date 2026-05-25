@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Question Bank - FTS Exam Portal{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <header class="admin-header">
+        <h2>📚 Question Bank</h2>
+        <div class="admin-nav">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Dashboard</a>
+            <a href="{{ url_for('admin.add_question') }}" class="btn btn-primary">+ Add Question</a>
+            <a href="{{ url_for('admin.upload_questions') }}" class="btn btn-secondary">Bulk Upload</a>
+        </div>
+    </header>
+    
+    <div class="filter-bar">
+        <form method="GET" action="{{ url_for('admin.question_manager') }}">
+            <select name="category" class="form-control" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.key }}" {% if current_filter == cat.key %}selected{% endif %}>{{ cat.label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    
+    <form method="POST" action="{{ url_for('admin.delete_bulk_questions') }}" id="bulkDeleteForm">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" id="selectAllCheckbox" style="cursor:pointer;width:18px;height:18px;">
+                <label for="selectAllCheckbox" style="cursor:pointer;font-weight:600;">Select All</label>
+            </div>
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Delete selected questions?')">Delete selected</button>
+            <a href="{{ url_for('admin.add_question') }}" class="btn btn-primary">+ Add Question</a>
+            <a href="{{ url_for('admin.upload_questions') }}" class="btn btn-secondary">Bulk Upload</a>
+        </div>
+
+        <div class="questions-list">
+            {% for q in questions.items %}
+            <div class="question-card-admin">
+                <div class="question-header" style="display:flex;align-items:center;gap:8px;">
+                    <input type="checkbox" name="question_ids" value="{{ q.id }}" class="questionCheckbox" style="margin-right:8px;cursor:pointer;width:18px;height:18px;">
+                    <span class="question-id">#{{ q.id }}</span>
+                    <span class="question-category" style="background: {{ q.category.color }}">{{ q.category.label }}</span>
+                    <div style="margin-left:auto;">
+                        <button type="submit" class="btn btn-danger small" formaction="{{ url_for('admin.delete_question', question_id=q.id) }}" formmethod="post" onclick="return confirm('Delete this question?')">Delete</button>
+                    </div>
+                </div>
+                <p class="question-text">{{ q.question_text }}</p>
+                <div class="question-options">
+                    <p>A. {{ q.option_a }} {% if q.correct_answer == 'A' %}✓{% endif %}</p>
+                    <p>B. {{ q.option_b }} {% if q.correct_answer == 'B' %}✓{% endif %}</p>
+                    <p>C. {{ q.option_c }} {% if q.correct_answer == 'C' %}✓{% endif %}</p>
+                    <p>D. {{ q.option_d }} {% if q.correct_answer == 'D' %}✓{% endif %}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </form>
+    
+    <div class="pagination">
+        {% if questions.has_prev %}
+        <a href="{{ url_for('admin.question_manager', page=questions.prev_num, category=current_filter) }}" class="btn btn-secondary">← Previous</a>
+        {% endif %}
+        <span>Page {{ questions.page }} of {{ questions.pages }}</span>
+        {% if questions.has_next %}
+        <a href="{{ url_for('admin.question_manager', page=questions.next_num, category=current_filter) }}" class="btn btn-secondary">Next →</a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const questionCheckboxes = document.querySelectorAll('.questionCheckbox');
+    
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            questionCheckboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+            });
+        });
+        
+        // Update select-all checkbox status when individual checkboxes change
+        questionCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const allChecked = Array.from(questionCheckboxes).every(cb => cb.checked);
+                const someChecked = Array.from(questionCheckboxes).some(cb => cb.checked);
+                selectAllCheckbox.checked = allChecked;
+                selectAllCheckbox.indeterminate = someChecked && !allChecked;
+            });
+        });
+    }
+});
+</script>
+{% endblock %}
