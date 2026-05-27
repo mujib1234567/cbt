@@ -8,12 +8,16 @@
         <h2>👥 User Management</h2>
         <div class="admin-nav">
             <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+            <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary">Add User</a>
             <a href="{{ url_for('admin.admin_logout') }}" class="btn btn-outline">Logout</a>
         </div>
     </header>
     
     <div class="card">
-        <h3>All Users ({{ pagination.total }})</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0;">All Users ({{ pagination.total }})</h3>
+            <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary">+ Add User</a>
+        </div>
         
         {% if users_with_stats %}
         <div class="table-responsive">

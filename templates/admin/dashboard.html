@@ -8,6 +8,7 @@
         <h2>🔧 Admin Dashboard</h2>
         <div class="admin-nav">
             <a href="{{ url_for('admin.users_manager') }}" class="btn btn-secondary">Manage Users</a>
+            <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary">Add User</a>
             <a href="{{ url_for('admin.question_manager') }}" class="btn btn-secondary">Question Bank</a>
             <a href="{{ url_for('admin.add_question') }}" class="btn btn-secondary">Add Question</a>
             <a href="{{ url_for('admin.upload_questions') }}" class="btn btn-secondary">Bulk Upload</a>
@@ -15,6 +16,17 @@
         </div>
     </header>
     
+    <div class="card" style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <div>
+            <h3 style="margin:0;">Quick Actions</h3>
+            <p style="margin: 0.5rem 0 0; color: #555;">Create or manage teachers quickly from the admin dashboard.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary">Add User</a>
+            <a href="{{ url_for('admin.users_manager') }}" class="btn btn-secondary">Manage Users</a>
+        </div>
+    </div>
+
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-number">{{ stats.total_users }}</div>

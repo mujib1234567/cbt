@@ -208,6 +208,44 @@ def users_manager():
                          users_with_stats=users_with_stats,
                          pagination=users)
 
+
+@bp.route('/users/add', methods=['GET', 'POST'])
+@admin_required
+def add_user():
+    if request.method == 'POST':
+        first_name = (request.form.get('first_name') or '').strip()
+        last_name = (request.form.get('last_name') or '').strip()
+        file_number = (request.form.get('file_number') or '').strip()
+
+        if not first_name or not last_name or not file_number:
+            flash('First name, last name and file number are required', 'error')
+            return redirect(request.url)
+
+        # ensure file_number is unique
+        existing = User.query.filter_by(file_number=file_number).first()
+        if existing:
+            flash('A user with that file number already exists', 'error')
+            return redirect(request.url)
+
+        try:
+            full_name = f"{first_name} {last_name}"
+            user = User(
+                first_name=first_name,
+                last_name=last_name,
+                file_number=file_number,
+                full_name=full_name
+            )
+            db.session.add(user)
+            db.session.commit()
+            flash('User added successfully', 'success')
+            return redirect(url_for('admin.users_manager'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error creating user: {str(e)}', 'error')
+            return redirect(request.url)
+
+    return render_template('admin/add_user.html')
+
 @bp.route('/users/delete/<int:user_id>', methods=['POST'])
 @admin_required
 def delete_user(user_id):

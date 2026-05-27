@@ -1,4 +1,38 @@
 # Python
+__pycache__/
+*.py[cod]
+*.pyo
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# Flask instance folder
+instance/
+
+# Uploads
+uploads/
+
+# Migrations and database
+migrations/
+*.db
+*.sqlite3
+
+# Pytest
+.pytest_cache/
+
+# IDEs and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
+
+# Ignore nested workspace folder
+cbt/
+# Python
 *.pyc
 *.pyo
 *.pyd
