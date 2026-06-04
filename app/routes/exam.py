@@ -119,7 +119,7 @@ def take_exam():
                          current_index=current_q,
                          total=len(questions),
                          answers=exam_data['answers'],
-                         end_time=end_time.isoformat(),
+                         end_time_ts=int(end_time.timestamp() * 1000),
                          category=exam_data['category'])
 
 def process_exam_submission():

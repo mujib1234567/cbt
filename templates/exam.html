@@ -8,6 +8,9 @@
     <div class="exam-main">
         <div class="exam-header">
             <div class="timer" id="exam-timer">35:00</div>
+            <div id="time-up-message" class="time-up-message" style="display:none; margin-top:0.5rem; color:#ffffff; background:#f44336; padding:0.75rem 1rem; border-radius:8px; font-weight:600;">
+                Time is up! Your exam will be submitted automatically.
+            </div>
             <div class="progress">Question {{ current_index + 1 }} of {{ total }}</div>
         </div>
         
@@ -65,20 +68,23 @@
 </div>
 
 <script>
-const endTime = new Date("{{ end_time }}").getTime();
+const endTime = {% if end_time_ts is defined %}{{ end_time_ts }}{% else %}new Date("{{ end_time }}").getTime(){% endif %};
 const timerElement = document.getElementById('exam-timer');
 let autoSubmitted = false;
 
 function updateTimer() {
     const now = new Date().getTime();
     const distance = endTime - now;
+    const timeUpMessage = document.getElementById('time-up-message');
     
     if (distance <= 0 && !autoSubmitted) {
         autoSubmitted = true;
         timerElement.innerHTML = "TIME UP";
         timerElement.style.color = "#f44336";
         timerElement.style.fontWeight = "bold";
-        alert("Time is up! Your exam will be submitted automatically.");
+        if (timeUpMessage) {
+            timeUpMessage.style.display = 'block';
+        }
         autoSubmitExam();
         return;
     }
